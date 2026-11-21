@@ -14,7 +14,6 @@ import { InputText } from "primereact/inputtext";
 export const TABLE_ROWS = 10;
 
 type Props = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any[];
   /** Campos (texto) em que a pesquisa procura. */
   globalFields: string[];
@@ -22,9 +21,7 @@ type Props = {
   sortOrder?: 1 | -1;
   emptyMessage?: string;
   /** Se informado, use <Column expander /> para abrir o detalhe da linha. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   rowExpansionTemplate?: (row: any) => React.ReactNode;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   rowClassName?: (row: any) => string;
   children: React.ReactNode;
 };
