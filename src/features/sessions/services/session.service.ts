@@ -8,6 +8,7 @@ import { toggleItem } from "@/features/plans/services/plan.service";
 import { createAutoForTopic } from "@/features/reviews/services/review.service";
 import * as repo from "../repositories/session.repository";
 import type {
+  EditSessionInput,
   FinishSessionInput,
   ManualSessionInput,
   StartSessionInput,
@@ -159,4 +160,29 @@ export async function saveManualSession(userId: string, input: ManualSessionInpu
 
 export function deleteManualSession(userId: string, id: string) {
   return repo.deleteManual(userId, id);
+}
+
+/** Corrige o tempo (e as anotações) de uma sessão do cronômetro, preservando o valor original. */
+export async function editTimerSession(userId: string, input: EditSessionInput) {
+  const session = await repo.findOwned(userId, input.id);
+  if (!session || session.status !== "FINISHED" || session.manual) {
+    throw new AppError("Sessão não encontrada. As horas manuais são editadas na própria seção.", 404);
+  }
+
+  const result = await repo.updateTimer(userId, input.id, {
+    seconds: input.seconds,
+    // Só guarda o valor medido na primeira edição; as seguintes mantêm o original.
+    originalSeconds: session.originalSeconds ?? session.totalSeconds ?? 0,
+    notes: input.notes,
+    difficulties: input.difficulties,
+  });
+  if (result.count === 0) throw new AppError("Sessão não encontrada", 404);
+}
+
+export async function restoreTimerSession(userId: string, id: string) {
+  const session = await repo.findOwned(userId, id);
+  if (!session || session.originalSeconds === null) {
+    throw new AppError("Esta sessão não foi editada", 404);
+  }
+  await repo.restoreTimer(userId, id, session.originalSeconds);
 }

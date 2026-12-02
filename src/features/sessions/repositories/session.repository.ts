@@ -122,3 +122,32 @@ export function updateManual(userId: string, id: string, data: ManualData) {
 export function deleteManual(userId: string, id: string) {
   return prisma.studySession.deleteMany({ where: { id, userId, manual: true } });
 }
+
+/**
+ * Edita o tempo de uma sessão feita com o cronômetro. O valor medido originalmente fica guardado
+ * em originalSeconds, então o histórico não se perde e dá para restaurar.
+ */
+export function updateTimer(
+  userId: string,
+  id: string,
+  data: { seconds: number; originalSeconds: number; notes?: string; difficulties?: string }
+) {
+  return prisma.studySession.updateMany({
+    where: { id, userId, status: "FINISHED", manual: false },
+    data: {
+      totalSeconds: data.seconds,
+      accumulatedSeconds: data.seconds,
+      originalSeconds: data.originalSeconds,
+      editedAt: new Date(),
+      notes: data.notes ?? null,
+      difficulties: data.difficulties ?? null,
+    },
+  });
+}
+
+export function restoreTimer(userId: string, id: string, originalSeconds: number) {
+  return prisma.studySession.updateMany({
+    where: { id, userId, status: "FINISHED", manual: false },
+    data: { totalSeconds: originalSeconds, accumulatedSeconds: originalSeconds, originalSeconds: null, editedAt: null },
+  });
+}

@@ -4,6 +4,7 @@ import { requireUserId } from "@/lib/session";
 import { AppError, toErrorMessage } from "@/lib/errors";
 import type { FormState } from "@/lib/form-state";
 import {
+  editSessionSchema,
   finishSessionSchema,
   manualSessionSchema,
   startSessionSchema,
@@ -78,4 +79,22 @@ export async function saveManualSessionAction(_prev: FormState, formData: FormDa
 export async function deleteManualSessionAction(formData: FormData) {
   const userId = await requireUserId();
   await service.deleteManualSession(userId, idOf(formData));
+}
+
+export async function editSessionAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const userId = await requireUserId();
+  const parsed = editSessionSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  try {
+    await service.editTimerSession(userId, parsed.data);
+  } catch (e) {
+    return { error: toErrorMessage(e) };
+  }
+  return { success: true };
+}
+
+export async function restoreSessionAction(formData: FormData) {
+  const userId = await requireUserId();
+  await safely(() => service.restoreTimerSession(userId, idOf(formData)));
 }

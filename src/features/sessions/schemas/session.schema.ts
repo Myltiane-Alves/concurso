@@ -44,3 +44,17 @@ export const manualSessionSchema = z
   .refine((d) => d.seconds <= 86400, { message: "O tempo máximo por registro é de 24 horas", path: ["hours"] });
 
 export type ManualSessionInput = z.infer<typeof manualSessionSchema>;
+
+export const editSessionSchema = z
+  .object({
+    id: z.string().min(1),
+    hours: amount("as horas", 24),
+    minutes: amount("os minutos", 59),
+    notes: optionalText(2000),
+    difficulties: optionalText(2000),
+  })
+  .transform((d) => ({ ...d, seconds: d.hours * 3600 + d.minutes * 60 }))
+  .refine((d) => d.seconds >= 60, { message: "Informe pelo menos 1 minuto de estudo", path: ["minutes"] })
+  .refine((d) => d.seconds <= 86400, { message: "O tempo máximo por sessão é de 24 horas", path: ["hours"] });
+
+export type EditSessionInput = z.infer<typeof editSessionSchema>;

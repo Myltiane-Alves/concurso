@@ -173,6 +173,8 @@ model StudySession {
   notes              String?
   difficulties       String?
   manual             Boolean       @default(false)
+  originalSeconds    Int?
+  editedAt           DateTime?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 
