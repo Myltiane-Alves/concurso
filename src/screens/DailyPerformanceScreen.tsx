@@ -6,6 +6,7 @@ import { Async } from "@/components/Async";
 import { dayMonthLabel, weekdayLabel } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { queries } from "@/lib/queries";
+import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
 import { DaysTable } from "@/features/performance/components/DaysTable";
 import { MonthNav } from "@/features/performance/components/MonthNav";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
@@ -27,6 +28,7 @@ export function DailyPerformanceScreen({ mes }: { mes?: string }) {
             <MonthNav basePath="/desempenho/diario" month={month} prevMonth={prevMonth} nextMonth={nextMonth} />
 
             <div className="stats">
+              <AllTimeStat />
               <div className="card stat">
                 <span className="muted">Total no mês</span>
                 <strong>{formatDuration(totalSeconds)}</strong>

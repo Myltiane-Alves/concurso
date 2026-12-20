@@ -1,4 +1,4 @@
-import { addDays, todayISO } from "@/lib/dates";
+import { addDays, toLocalISO, todayISO } from "@/lib/dates";
 import { getStatsBetween } from "@/features/questions/services/question.service";
 import * as repo from "../repositories/performance.repository";
 import { aggregate } from "../utils/aggregate";
@@ -76,5 +76,15 @@ export async function getDaily(userId: string, monthParam?: string) {
     periodDays: days.length,
     avgSecondsPerStudiedDay: studiedDays === 0 ? 0 : Math.round(totalSeconds / studiedDays),
     best: best && best.seconds > 0 ? { date: best.date, seconds: best.seconds } : null,
+  };
+}
+
+/** Total de horas estudadas em todos os períodos (inclui horas manuais e sessões editadas). */
+export async function getAllTime(userId: string) {
+  const totals = await repo.allTimeTotals(userId);
+  return {
+    totalSeconds: totals.totalSeconds,
+    sessionsCount: totals.sessionsCount,
+    firstDate: totals.firstEndedAt ? toLocalISO(totals.firstEndedAt) : null,
   };
 }

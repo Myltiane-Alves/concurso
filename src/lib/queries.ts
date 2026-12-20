@@ -65,6 +65,11 @@ export const queries = {
       queryFn: () => apiGet<Data<typeof R.performanceView>>(`performance?periodo=${q(periodo)}`),
       placeholderData: keepPreviousData,
     }),
+  allTime: () =>
+    queryOptions({
+      queryKey: ["view", "all-time-total"],
+      queryFn: () => apiGet<Data<typeof R.allTimeView>>("all-time-total"),
+    }),
   monthlyPerformance: (mes?: string) =>
     queryOptions({
       queryKey: ["view", "monthly-performance", mes ?? ""],

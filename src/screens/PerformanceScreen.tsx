@@ -7,6 +7,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { dateTimeLabel, dayMonthLabel } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { queries } from "@/lib/queries";
+import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
 import { DifficultiesTable } from "@/features/performance/components/DifficultiesTable";
 import { DailyHoursChart } from "@/features/performance/components/DailyHoursChart";
@@ -47,6 +48,7 @@ export function PerformanceScreen({ periodo }: { periodo?: string }) {
               </div>
 
               <div className="stats">
+                <AllTimeStat />
                 <div className="card stat">
                   <span className="muted">Tempo estudado</span>
                   <strong>{formatDuration(perf.totalSeconds)}</strong>

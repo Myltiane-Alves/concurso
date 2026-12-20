@@ -7,6 +7,7 @@ import { dayMonthLabel } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { queries } from "@/lib/queries";
 import { DailyHoursChart } from "@/features/performance/components/DailyHoursChart";
+import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
 import { MonthNav } from "@/features/performance/components/MonthNav";
 import { MonthsTable } from "@/features/performance/components/MonthsTable";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
@@ -59,6 +60,7 @@ export function MonthlyPerformanceScreen({ mes }: { mes?: string }) {
               <MonthNav basePath="/desempenho/mensal" month={month} prevMonth={prevMonth} nextMonth={nextMonth} />
 
               <div className="stats">
+                <AllTimeStat />
                 <div className="card stat">
                   <span className="muted">Tempo estudado</span>
                   <strong>{formatDuration(perf.totalSeconds)}</strong>

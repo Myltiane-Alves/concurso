@@ -35,3 +35,18 @@ export function listQuestionRecordsSince(userId: string, startISO: string) {
     select: { date: true, total: true, correct: true },
   });
 }
+
+/** Totais de todo o histórico: tempo, quantidade de sessões e data da primeira. */
+export async function allTimeTotals(userId: string) {
+  const result = await prisma.studySession.aggregate({
+    where: { userId, status: "FINISHED" },
+    _sum: { totalSeconds: true },
+    _count: { _all: true },
+    _min: { endedAt: true },
+  });
+  return {
+    totalSeconds: result._sum.totalSeconds ?? 0,
+    sessionsCount: result._count._all,
+    firstEndedAt: result._min.endedAt,
+  };
+}

@@ -16,6 +16,7 @@ import {
   listManual,
 } from "@/features/sessions/services/session.service";
 import {
+  getAllTime,
   getDaily,
   getMonthly,
   getPerformance,
@@ -155,6 +156,8 @@ export async function performanceView(userId: string, periodo?: string) {
   };
 }
 
+export const allTimeView = (userId: string) => getAllTime(userId);
+
 export const monthlyPerformanceView = (userId: string, mes?: string) => getMonthly(userId, mes);
 
 export const dailyPerformanceView = (userId: string, mes?: string) => getDaily(userId, mes);
@@ -234,6 +237,8 @@ export async function resolveView(name: string[], userId: string, params: URLSea
       return studyView(userId);
     case "performance":
       return performanceView(userId, params.get("periodo") || undefined);
+    case "all-time-total":
+      return allTimeView(userId);
     case "monthly-performance":
       return monthlyPerformanceView(userId, params.get("mes") || undefined);
     case "daily-performance":
