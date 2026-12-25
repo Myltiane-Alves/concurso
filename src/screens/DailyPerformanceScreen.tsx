@@ -10,9 +10,12 @@ import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
 import { DaysTable } from "@/features/performance/components/DaysTable";
 import { MonthNav } from "@/features/performance/components/MonthNav";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
+import { SourceFilter } from "@/features/performance/components/SourceFilter";
+import { parseSource } from "@/features/performance/utils/source";
 
-export function DailyPerformanceScreen({ mes }: { mes?: string }) {
-  const query = useQuery(queries.dailyPerformance(mes));
+export function DailyPerformanceScreen({ mes, origem }: { mes?: string; origem?: string }) {
+  const source = parseSource(origem);
+  const query = useQuery(queries.dailyPerformance(mes, origem));
   const [hideEmpty, setHideEmpty] = useState(false);
 
   return (
@@ -20,15 +23,16 @@ export function DailyPerformanceScreen({ mes }: { mes?: string }) {
       <div className="page-header">
         <h1>Desempenho</h1>
       </div>
-      <PerformanceTabs active="daily" />
+      <PerformanceTabs active="daily" source={source} />
+      <SourceFilter basePath="/desempenho/diario" params={{ mes }} source={source} />
 
       <Async query={query}>
         {({ month, prevMonth, nextMonth, days, totalSeconds, studiedDays, periodDays, avgSecondsPerStudiedDay, best }) => (
           <>
-            <MonthNav basePath="/desempenho/diario" month={month} prevMonth={prevMonth} nextMonth={nextMonth} />
+            <MonthNav basePath="/desempenho/diario" month={month} prevMonth={prevMonth} nextMonth={nextMonth} source={source} />
 
             <div className="stats">
-              <AllTimeStat />
+              <AllTimeStat source={source} />
               <div className="card stat">
                 <span className="muted">Total no mês</span>
                 <strong>{formatDuration(totalSeconds)}</strong>

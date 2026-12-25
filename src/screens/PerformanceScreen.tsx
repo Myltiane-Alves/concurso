@@ -9,21 +9,25 @@ import { formatDuration } from "@/lib/format";
 import { queries } from "@/lib/queries";
 import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
+import { SourceFilter } from "@/features/performance/components/SourceFilter";
+import { buildPath, parseSource } from "@/features/performance/utils/source";
 import { DifficultiesTable } from "@/features/performance/components/DifficultiesTable";
 import { DailyHoursChart } from "@/features/performance/components/DailyHoursChart";
 import { AccuracyBySubject } from "@/features/questions/components/AccuracyBySubject";
 
 const PERIODS = [7, 30, 90];
 
-export function PerformanceScreen({ periodo }: { periodo?: string }) {
-  const query = useQuery(queries.performance(periodo));
+export function PerformanceScreen({ periodo, origem }: { periodo?: string; origem?: string }) {
+  const source = parseSource(origem);
+  const query = useQuery(queries.performance(periodo, origem));
 
   return (
     <>
       <div className="page-header">
         <h1>Desempenho</h1>
       </div>
-      <PerformanceTabs active="period" />
+      <PerformanceTabs active="period" source={source} />
+      <SourceFilter basePath="/desempenho" params={{ periodo }} source={source} />
 
       <Async query={query}>
         {({ days, perf, subjects, difficulties, questions }) => {
@@ -39,7 +43,7 @@ export function PerformanceScreen({ periodo }: { periodo?: string }) {
                 {PERIODS.map((p) => (
                   <NavLink
                     key={p}
-                    to={`/desempenho?periodo=${p}`}
+                    to={buildPath("/desempenho", { periodo: String(p) }, source)}
                     className={`chip ${p === days ? "active" : ""}`}
                   >
                     Últimos {p} dias
@@ -48,7 +52,7 @@ export function PerformanceScreen({ periodo }: { periodo?: string }) {
               </div>
 
               <div className="stats">
-                <AllTimeStat />
+                <AllTimeStat source={source} />
                 <div className="card stat">
                   <span className="muted">Tempo estudado</span>
                   <strong>{formatDuration(perf.totalSeconds)}</strong>
@@ -76,7 +80,7 @@ export function PerformanceScreen({ periodo }: { periodo?: string }) {
               <div className="card">
                 <div className="page-header">
                   <h2>Tempo estudado por dia</h2>
-                  <NavLink to="/desempenho/diario">Ver dia a dia</NavLink>
+                  <NavLink to={buildPath("/desempenho/diario", {}, source)}>Ver dia a dia</NavLink>
                 </div>
                 {perf.totalSeconds === 0 ? (
                   <p className="muted">

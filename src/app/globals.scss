@@ -768,3 +768,9 @@ button.tab { background: none; border: 0; border-bottom: 2px solid transparent; 
 
 // ---------- Card de total geral ----------
 .card.stat.highlight { border-color: $primary; box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.25); }
+
+// ---------- Filtro de origem das horas ----------
+.source-filter {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.75rem;
+  .plan-chips { margin: 0; }
+}

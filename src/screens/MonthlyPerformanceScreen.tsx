@@ -11,6 +11,8 @@ import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
 import { MonthNav } from "@/features/performance/components/MonthNav";
 import { MonthsTable } from "@/features/performance/components/MonthsTable";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
+import { SourceFilter } from "@/features/performance/components/SourceFilter";
+import { buildPath, parseSource } from "@/features/performance/utils/source";
 import { addMonths, monthLabel } from "@/features/performance/utils/monthly";
 import { AccuracyBySubject } from "@/features/questions/components/AccuracyBySubject";
 
@@ -39,15 +41,17 @@ function Delta({ current, previous, unit }: { current: number; previous: number;
   );
 }
 
-export function MonthlyPerformanceScreen({ mes }: { mes?: string }) {
-  const query = useQuery(queries.monthlyPerformance(mes));
+export function MonthlyPerformanceScreen({ mes, origem }: { mes?: string; origem?: string }) {
+  const source = parseSource(origem);
+  const query = useQuery(queries.monthlyPerformance(mes, origem));
 
   return (
     <>
       <div className="page-header">
         <h1>Desempenho</h1>
       </div>
-      <PerformanceTabs active="monthly" />
+      <PerformanceTabs active="monthly" source={source} />
+      <SourceFilter basePath="/desempenho/mensal" params={{ mes }} source={source} />
 
       <Async query={query}>
         {({ month, thisMonth, prevMonth, nextMonth, perf, previous, questions, previousQuestions, overview }) => {
@@ -57,10 +61,10 @@ export function MonthlyPerformanceScreen({ mes }: { mes?: string }) {
 
           return (
             <>
-              <MonthNav basePath="/desempenho/mensal" month={month} prevMonth={prevMonth} nextMonth={nextMonth} />
+              <MonthNav basePath="/desempenho/mensal" month={month} prevMonth={prevMonth} nextMonth={nextMonth} source={source} />
 
               <div className="stats">
-                <AllTimeStat />
+                <AllTimeStat source={source} />
                 <div className="card stat">
                   <span className="muted">Tempo estudado</span>
                   <strong>{formatDuration(perf.totalSeconds)}</strong>
@@ -95,7 +99,7 @@ export function MonthlyPerformanceScreen({ mes }: { mes?: string }) {
               <div className="card">
                 <div className="page-header">
                   <h2>Tempo estudado por dia</h2>
-                  <NavLink to={`/desempenho/diario?mes=${month}`}>Ver dia a dia</NavLink>
+                  <NavLink to={buildPath("/desempenho/diario", { mes: month }, source)}>Ver dia a dia</NavLink>
                 </div>
                 {perf.totalSeconds === 0 ? (
                   <p className="muted">Nenhuma sessão finalizada neste mês.</p>
@@ -144,7 +148,7 @@ export function MonthlyPerformanceScreen({ mes }: { mes?: string }) {
                 <h2>Últimos 12 meses</h2>
                 <DailyHoursChart data={overviewData} />
 
-                <MonthsTable overview={overview} selected={month} />
+                <MonthsTable overview={overview} selected={month} source={source} />
                 <p className="muted small">Clique no nome de um mês para ver o detalhe. O gráfico mostra horas por mês.</p>
               </div>
             </>

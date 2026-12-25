@@ -1,15 +1,18 @@
 import { NavLink } from "@/components/NavLink";
+import { buildPath, type HoursSource } from "../utils/source";
 
-export function PerformanceTabs({ active }: { active: "period" | "monthly" | "daily" }) {
+type Props = { active: "period" | "monthly" | "daily"; source?: HoursSource };
+
+export function PerformanceTabs({ active, source = "all" }: Props) {
   return (
     <div className="tabs">
-      <NavLink to="/desempenho" className={`tab ${active === "period" ? "active" : ""}`}>
+      <NavLink to={buildPath("/desempenho", {}, source)} className={`tab ${active === "period" ? "active" : ""}`}>
         Por período
       </NavLink>
-      <NavLink to="/desempenho/diario" className={`tab ${active === "daily" ? "active" : ""}`}>
+      <NavLink to={buildPath("/desempenho/diario", {}, source)} className={`tab ${active === "daily" ? "active" : ""}`}>
         Dia a dia
       </NavLink>
-      <NavLink to="/desempenho/mensal" className={`tab ${active === "monthly" ? "active" : ""}`}>
+      <NavLink to={buildPath("/desempenho/mensal", {}, source)} className={`tab ${active === "monthly" ? "active" : ""}`}>
         Mês a mês
       </NavLink>
     </div>

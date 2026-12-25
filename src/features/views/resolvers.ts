@@ -22,6 +22,7 @@ import {
   getPerformance,
   listDifficulties,
 } from "@/features/performance/services/performance.service";
+import { parseSource } from "@/features/performance/utils/source";
 import { getStats, listPaged, listRecent } from "@/features/questions/services/question.service";
 import { listCompleted, listPending } from "@/features/reviews/services/review.service";
 import { listErrors } from "@/features/errors/services/error-note.service";
@@ -134,10 +135,10 @@ export async function studyView(userId: string) {
   };
 }
 
-export async function performanceView(userId: string, periodo?: string) {
+export async function performanceView(userId: string, periodo?: string, origem?: string) {
   const days = PERIODS.includes(Number(periodo)) ? Number(periodo) : 30;
   const [perf, subjects, difficulties, questions] = await Promise.all([
-    getPerformance(userId, days),
+    getPerformance(userId, days, parseSource(origem)),
     listSubjects(userId),
     listDifficulties(userId, 5),
     getStats(userId, days),
@@ -156,11 +157,13 @@ export async function performanceView(userId: string, periodo?: string) {
   };
 }
 
-export const allTimeView = (userId: string) => getAllTime(userId);
+export const allTimeView = (userId: string, origem?: string) => getAllTime(userId, parseSource(origem));
 
-export const monthlyPerformanceView = (userId: string, mes?: string) => getMonthly(userId, mes);
+export const monthlyPerformanceView = (userId: string, mes?: string, origem?: string) =>
+  getMonthly(userId, mes, parseSource(origem));
 
-export const dailyPerformanceView = (userId: string, mes?: string) => getDaily(userId, mes);
+export const dailyPerformanceView = (userId: string, mes?: string, origem?: string) =>
+  getDaily(userId, mes, parseSource(origem));
 
 export async function questionsView(userId: string, periodo?: string) {
   const days = periodo === "todos" ? null : PERIODS.includes(Number(periodo)) ? Number(periodo) : 30;
@@ -236,13 +239,13 @@ export async function resolveView(name: string[], userId: string, params: URLSea
     case "study":
       return studyView(userId);
     case "performance":
-      return performanceView(userId, params.get("periodo") || undefined);
+      return performanceView(userId, params.get("periodo") || undefined, params.get("origem") || undefined);
     case "all-time-total":
-      return allTimeView(userId);
+      return allTimeView(userId, params.get("origem") || undefined);
     case "monthly-performance":
-      return monthlyPerformanceView(userId, params.get("mes") || undefined);
+      return monthlyPerformanceView(userId, params.get("mes") || undefined, params.get("origem") || undefined);
     case "daily-performance":
-      return dailyPerformanceView(userId, params.get("mes") || undefined);
+      return dailyPerformanceView(userId, params.get("mes") || undefined, params.get("origem") || undefined);
     case "questions":
       return questionsView(userId, params.get("periodo") || undefined);
     case "reviews":

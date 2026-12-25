@@ -59,27 +59,27 @@ export const queries = {
       queryKey: ["view", "study"],
       queryFn: () => apiGet<Data<typeof R.studyView>>("study"),
     }),
-  performance: (periodo?: string) =>
+  performance: (periodo?: string, origem?: string) =>
     queryOptions({
-      queryKey: ["view", "performance", periodo ?? ""],
-      queryFn: () => apiGet<Data<typeof R.performanceView>>(`performance?periodo=${q(periodo)}`),
+      queryKey: ["view", "performance", periodo ?? "", origem ?? ""],
+      queryFn: () => apiGet<Data<typeof R.performanceView>>(`performance?periodo=${q(periodo)}&origem=${q(origem)}`),
       placeholderData: keepPreviousData,
     }),
-  allTime: () =>
+  allTime: (origem?: string) =>
     queryOptions({
-      queryKey: ["view", "all-time-total"],
-      queryFn: () => apiGet<Data<typeof R.allTimeView>>("all-time-total"),
+      queryKey: ["view", "all-time-total", origem ?? ""],
+      queryFn: () => apiGet<Data<typeof R.allTimeView>>(`all-time-total?origem=${q(origem)}`),
     }),
-  monthlyPerformance: (mes?: string) =>
+  monthlyPerformance: (mes?: string, origem?: string) =>
     queryOptions({
-      queryKey: ["view", "monthly-performance", mes ?? ""],
-      queryFn: () => apiGet<Data<typeof R.monthlyPerformanceView>>(`monthly-performance?mes=${q(mes)}`),
+      queryKey: ["view", "monthly-performance", mes ?? "", origem ?? ""],
+      queryFn: () => apiGet<Data<typeof R.monthlyPerformanceView>>(`monthly-performance?mes=${q(mes)}&origem=${q(origem)}`),
       placeholderData: keepPreviousData,
     }),
-  dailyPerformance: (mes?: string) =>
+  dailyPerformance: (mes?: string, origem?: string) =>
     queryOptions({
-      queryKey: ["view", "daily-performance", mes ?? ""],
-      queryFn: () => apiGet<Data<typeof R.dailyPerformanceView>>(`daily-performance?mes=${q(mes)}`),
+      queryKey: ["view", "daily-performance", mes ?? "", origem ?? ""],
+      queryFn: () => apiGet<Data<typeof R.dailyPerformanceView>>(`daily-performance?mes=${q(mes)}&origem=${q(origem)}`),
       placeholderData: keepPreviousData,
     }),
   questions: (periodo?: string) =>

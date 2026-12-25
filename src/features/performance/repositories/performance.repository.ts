@@ -1,9 +1,17 @@
 import { prisma } from "@/lib/prisma";
 import { dayRange, isoToDate } from "@/lib/dates";
+import type { HoursSource } from "../utils/source";
 
-export function listFinishedSince(userId: string, startISO: string, endISO?: string) {
+const manualFilter = (source: HoursSource) => (source === "all" ? {} : { manual: source === "manual" });
+
+export function listFinishedSince(
+  userId: string,
+  startISO: string,
+  endISO?: string,
+  source: HoursSource = "all"
+) {
   return prisma.studySession.findMany({
-    where: { userId, status: "FINISHED", endedAt: { gte: dayRange(startISO).start, ...(endISO ? { lte: dayRange(endISO).end } : {}) },
+    where: { userId, status: "FINISHED", ...manualFilter(source), endedAt: { gte: dayRange(startISO).start, ...(endISO ? { lte: dayRange(endISO).end } : {}) },
     },
     select: {
       endedAt: true,
@@ -37,9 +45,9 @@ export function listQuestionRecordsSince(userId: string, startISO: string) {
 }
 
 /** Totais de todo o histórico: tempo, quantidade de sessões e data da primeira. */
-export async function allTimeTotals(userId: string) {
+export async function allTimeTotals(userId: string, source: HoursSource = "all") {
   const result = await prisma.studySession.aggregate({
-    where: { userId, status: "FINISHED" },
+    where: { userId, status: "FINISHED", ...manualFilter(source) },
     _sum: { totalSeconds: true },
     _count: { _all: true },
     _min: { endedAt: true },

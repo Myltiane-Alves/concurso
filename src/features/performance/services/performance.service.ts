@@ -2,22 +2,23 @@ import { addDays, toLocalISO, todayISO } from "@/lib/dates";
 import { getStatsBetween } from "@/features/questions/services/question.service";
 import * as repo from "../repositories/performance.repository";
 import { aggregate } from "../utils/aggregate";
+import type { HoursSource } from "../utils/source";
 import { aggregateDaily } from "../utils/daily";
 import { addMonths, buildYearOverview, isValidMonth, monthRange } from "../utils/monthly";
 
 export const MAX_PERIOD_DAYS = 90;
 
-export async function getPerformance(userId: string, periodDays: number) {
+export async function getPerformance(userId: string, periodDays: number, source: HoursSource = "all") {
   const today = todayISO();
   // Busca sempre a janela máxima: o período só filtra e a sequência usa o histórico.
-  const sessions = await repo.listFinishedSince(userId, addDays(today, -(MAX_PERIOD_DAYS - 1)));
+  const sessions = await repo.listFinishedSince(userId, addDays(today, -(MAX_PERIOD_DAYS - 1)), undefined, source);
   return aggregate(sessions, addDays(today, -(periodDays - 1)), today, today);
 }
 
 export const listDifficulties = repo.listDifficulties;
 
 /** Desempenho de um mês, comparado com o anterior, e resumo dos últimos 12 meses. */
-export async function getMonthly(userId: string, monthParam?: string) {
+export async function getMonthly(userId: string, monthParam?: string, source: HoursSource = "all") {
   const today = todayISO();
   const thisMonth = today.slice(0, 7);
   const month = monthParam && isValidMonth(monthParam) && monthParam <= thisMonth ? monthParam : thisMonth;
@@ -29,7 +30,7 @@ export async function getMonthly(userId: string, monthParam?: string) {
   const fetchFrom = prevRange.start < overviewStart ? prevRange.start : overviewStart;
 
   const [sessions, records, questions, prevQuestions] = await Promise.all([
-    repo.listFinishedSince(userId, fetchFrom),
+    repo.listFinishedSince(userId, fetchFrom, undefined, source),
     repo.listQuestionRecordsSince(userId, overviewStart),
     getStatsBetween(userId, range.start, range.end),
     getStatsBetween(userId, prevRange.start, prevRange.end),
@@ -52,13 +53,13 @@ export async function getMonthly(userId: string, monthParam?: string) {
 }
 
 /** Horas estudadas em cada dia do mês, com o detalhe por disciplina. */
-export async function getDaily(userId: string, monthParam?: string) {
+export async function getDaily(userId: string, monthParam?: string, source: HoursSource = "all") {
   const today = todayISO();
   const thisMonth = today.slice(0, 7);
   const month = monthParam && isValidMonth(monthParam) && monthParam <= thisMonth ? monthParam : thisMonth;
   const range = monthRange(month, today);
 
-  const sessions = await repo.listFinishedSince(userId, range.start, range.effectiveEnd);
+  const sessions = await repo.listFinishedSince(userId, range.start, range.effectiveEnd, source);
   const days = aggregateDaily(sessions, range.start, range.effectiveEnd);
 
   const totalSeconds = days.reduce((sum, d) => sum + d.seconds, 0);
@@ -80,8 +81,8 @@ export async function getDaily(userId: string, monthParam?: string) {
 }
 
 /** Total de horas estudadas em todos os períodos (inclui horas manuais e sessões editadas). */
-export async function getAllTime(userId: string) {
-  const totals = await repo.allTimeTotals(userId);
+export async function getAllTime(userId: string, source: HoursSource = "all") {
+  const totals = await repo.allTimeTotals(userId, source);
   return {
     totalSeconds: totals.totalSeconds,
     sessionsCount: totals.sessionsCount,

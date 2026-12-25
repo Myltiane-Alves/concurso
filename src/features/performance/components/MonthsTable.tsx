@@ -6,6 +6,7 @@ import { AppDataTable } from "@/components/AppDataTable";
 import { NavLink } from "@/components/NavLink";
 import { formatDuration } from "@/lib/format";
 import { monthLabel, type MonthSummary } from "../utils/monthly";
+import { buildPath, type HoursSource } from "../utils/source";
 
 type Row = {
   id: string;
@@ -18,7 +19,15 @@ type Row = {
   questionsLabel: string;
 };
 
-export function MonthsTable({ overview, selected }: { overview: MonthSummary[]; selected: string }) {
+export function MonthsTable({
+  overview,
+  selected,
+  source = "all",
+}: {
+  overview: MonthSummary[];
+  selected: string;
+  source?: HoursSource;
+}) {
   const rows = useMemo<Row[]>(
     () =>
       overview.map((m) => ({
@@ -46,7 +55,7 @@ export function MonthsTable({ overview, selected }: { overview: MonthSummary[]; 
         header="Mês"
         sortable
         sortField="ts"
-        body={(r: Row) => <NavLink to={`/desempenho/mensal?mes=${r.id}`}>{r.label}</NavLink>}
+        body={(r: Row) => <NavLink to={buildPath("/desempenho/mensal", { mes: r.id }, source)}>{r.label}</NavLink>}
       />
       <Column field="duration" header="Tempo" sortable sortField="seconds" />
       <Column field="days" header="Dias estudados" sortable />

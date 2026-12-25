@@ -74,9 +74,12 @@ export function AppRouter() {
         <QuestionsScreen periodo={params.get("periodo") ?? undefined} />
       );
     case "desempenho":
-      if (id === "diario") return <DailyPerformanceScreen mes={params.get("mes") ?? undefined} />;
-      if (id === "mensal") return <MonthlyPerformanceScreen mes={params.get("mes") ?? undefined} />;
-      return <PerformanceScreen periodo={params.get("periodo") ?? undefined} />;
+      if (id === "diario") return <DailyPerformanceScreen mes={params.get("mes") ?? undefined} origem={params.get("origem") ?? undefined} />;
+      if (id === "mensal") return <MonthlyPerformanceScreen mes={params.get("mes") ?? undefined} origem={params.get("origem") ?? undefined} />;
+      return <PerformanceScreen
+        periodo={params.get("periodo") ?? undefined}
+        origem={params.get("origem") ?? undefined}
+      />;
     case "revisoes":
       return <ReviewsScreen />;
     case "caderno-erros":
