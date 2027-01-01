@@ -1,20 +1,27 @@
 import { NavLink } from "@/components/NavLink";
 import { buildPath, type HoursSource } from "../utils/source";
 
-type Props = { active: "period" | "monthly" | "daily"; source?: HoursSource };
+type Props = { active: "period" | "monthly" | "daily" | "yearly"; source?: HoursSource };
+
+const TABS = [
+  { key: "period", path: "/desempenho", label: "Por período" },
+  { key: "daily", path: "/desempenho/diario", label: "Dia a dia" },
+  { key: "monthly", path: "/desempenho/mensal", label: "Mês a mês" },
+  { key: "yearly", path: "/desempenho/anual", label: "Ano a ano" },
+] as const;
 
 export function PerformanceTabs({ active, source = "all" }: Props) {
   return (
     <div className="tabs">
-      <NavLink to={buildPath("/desempenho", {}, source)} className={`tab ${active === "period" ? "active" : ""}`}>
-        Por período
-      </NavLink>
-      <NavLink to={buildPath("/desempenho/diario", {}, source)} className={`tab ${active === "daily" ? "active" : ""}`}>
-        Dia a dia
-      </NavLink>
-      <NavLink to={buildPath("/desempenho/mensal", {}, source)} className={`tab ${active === "monthly" ? "active" : ""}`}>
-        Mês a mês
-      </NavLink>
+      {TABS.map((tab) => (
+        <NavLink
+          key={tab.key}
+          to={buildPath(tab.path, {}, source)}
+          className={`tab ${active === tab.key ? "active" : ""}`}
+        >
+          {tab.label}
+        </NavLink>
+      ))}
     </div>
   );
 }

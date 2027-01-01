@@ -22,6 +22,7 @@ import { QuestionHistoryScreen } from "@/screens/QuestionHistoryScreen";
 import { QuestionsScreen } from "@/screens/QuestionsScreen";
 import { ReviewsScreen } from "@/screens/ReviewsScreen";
 import { StudyScreen } from "@/screens/StudyScreen";
+import { YearlyPerformanceScreen } from "@/screens/YearlyPerformanceScreen";
 import { SubjectDetailScreen } from "@/screens/SubjectDetailScreen";
 import { SubjectsScreen } from "@/screens/SubjectsScreen";
 
@@ -75,6 +76,8 @@ export function AppRouter() {
       );
     case "desempenho":
       if (id === "diario") return <DailyPerformanceScreen mes={params.get("mes") ?? undefined} origem={params.get("origem") ?? undefined} />;
+      if (id === "anual")
+        return <YearlyPerformanceScreen ano={params.get("ano") ?? undefined} origem={params.get("origem") ?? undefined} />;
       if (id === "mensal") return <MonthlyPerformanceScreen mes={params.get("mes") ?? undefined} origem={params.get("origem") ?? undefined} />;
       return <PerformanceScreen
         periodo={params.get("periodo") ?? undefined}

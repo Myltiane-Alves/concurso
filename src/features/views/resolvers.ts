@@ -20,6 +20,7 @@ import {
   getDaily,
   getMonthly,
   getPerformance,
+  getYearly,
   listDifficulties,
 } from "@/features/performance/services/performance.service";
 import { parseSource } from "@/features/performance/utils/source";
@@ -159,6 +160,9 @@ export async function performanceView(userId: string, periodo?: string, origem?:
 
 export const allTimeView = (userId: string, origem?: string) => getAllTime(userId, parseSource(origem));
 
+export const yearlyPerformanceView = (userId: string, ano?: string, origem?: string) =>
+  getYearly(userId, ano, parseSource(origem));
+
 export const monthlyPerformanceView = (userId: string, mes?: string, origem?: string) =>
   getMonthly(userId, mes, parseSource(origem));
 
@@ -242,6 +246,8 @@ export async function resolveView(name: string[], userId: string, params: URLSea
       return performanceView(userId, params.get("periodo") || undefined, params.get("origem") || undefined);
     case "all-time-total":
       return allTimeView(userId, params.get("origem") || undefined);
+    case "yearly-performance":
+      return yearlyPerformanceView(userId, params.get("ano") || undefined, params.get("origem") || undefined);
     case "monthly-performance":
       return monthlyPerformanceView(userId, params.get("mes") || undefined, params.get("origem") || undefined);
     case "daily-performance":

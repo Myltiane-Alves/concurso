@@ -70,6 +70,13 @@ export const queries = {
       queryKey: ["view", "all-time-total", origem ?? ""],
       queryFn: () => apiGet<Data<typeof R.allTimeView>>(`all-time-total?origem=${q(origem)}`),
     }),
+  yearlyPerformance: (ano?: string, origem?: string) =>
+    queryOptions({
+      queryKey: ["view", "yearly-performance", ano ?? "", origem ?? ""],
+      queryFn: () =>
+        apiGet<Data<typeof R.yearlyPerformanceView>>(`yearly-performance?ano=${q(ano)}&origem=${q(origem)}`),
+      placeholderData: keepPreviousData,
+    }),
   monthlyPerformance: (mes?: string, origem?: string) =>
     queryOptions({
       queryKey: ["view", "monthly-performance", mes ?? "", origem ?? ""],

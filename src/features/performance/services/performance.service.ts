@@ -4,6 +4,7 @@ import * as repo from "../repositories/performance.repository";
 import { aggregate } from "../utils/aggregate";
 import type { HoursSource } from "../utils/source";
 import { aggregateDaily } from "../utils/daily";
+import { buildYearsOverview, isValidYear } from "../utils/yearly";
 import { addMonths, buildYearOverview, isValidMonth, monthRange } from "../utils/monthly";
 
 export const MAX_PERIOD_DAYS = 90;
@@ -87,5 +88,49 @@ export async function getAllTime(userId: string, source: HoursSource = "all") {
     totalSeconds: totals.totalSeconds,
     sessionsCount: totals.sessionsCount,
     firstDate: totals.firstEndedAt ? toLocalISO(totals.firstEndedAt) : null,
+  };
+}
+
+/** Desempenho de um ano: resumo, comparação com o ano anterior, os 12 meses e o resumo de todos os anos. */
+export async function getYearly(userId: string, yearParam?: string, source: HoursSource = "all") {
+  const today = todayISO();
+  const thisYear = Number(today.slice(0, 4));
+  const year = Math.min(yearParam && isValidYear(yearParam) ? Number(yearParam) : thisYear, thisYear);
+  const prevYear = year - 1;
+
+  const startISO = `${year}-01-01`;
+  const endISO = `${year}-12-31`;
+  const effectiveEnd = year === thisYear ? today : endISO;
+
+  const [sessions, records, questions, prevQuestions] = await Promise.all([
+    repo.listFinishedSince(userId, "2000-01-01", undefined, source),
+    repo.listQuestionRecordsSince(userId, "2000-01-01"),
+    getStatsBetween(userId, startISO, endISO),
+    getStatsBetween(userId, `${prevYear}-01-01`, `${prevYear}-12-31`),
+  ]);
+
+  const perf = aggregate(sessions, startISO, effectiveEnd, today);
+  const prev = aggregate(sessions, `${prevYear}-01-01`, `${prevYear}-12-31`, today);
+  const years = buildYearsOverview(sessions, records, thisYear);
+  const firstYear = years[0]?.year ?? thisYear;
+
+  return {
+    year,
+    thisYear,
+    prevYear: year > firstYear ? prevYear : null,
+    nextYear: year < thisYear ? year + 1 : null,
+    perf: {
+      totalSeconds: perf.totalSeconds,
+      studiedDays: perf.studiedDays,
+      periodDays: perf.periodDays,
+      avgSecondsPerStudiedDay: perf.avgSecondsPerStudiedDay,
+      sessionsCount: perf.sessionsCount,
+      bySubject: perf.bySubject,
+    },
+    previous: { seconds: prev.totalSeconds, studiedDays: prev.studiedDays },
+    questions,
+    previousQuestions: { total: prevQuestions.total, percent: prevQuestions.percent },
+    months: buildYearOverview(sessions, records, `${year}-12`, 12),
+    years,
   };
 }

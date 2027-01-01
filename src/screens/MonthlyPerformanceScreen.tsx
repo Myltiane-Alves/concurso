@@ -8,6 +8,7 @@ import { formatDuration } from "@/lib/format";
 import { queries } from "@/lib/queries";
 import { DailyHoursChart } from "@/features/performance/components/DailyHoursChart";
 import { AllTimeStat } from "@/features/performance/components/AllTimeStat";
+import { Delta } from "@/features/performance/components/Delta";
 import { MonthNav } from "@/features/performance/components/MonthNav";
 import { MonthsTable } from "@/features/performance/components/MonthsTable";
 import { PerformanceTabs } from "@/features/performance/components/PerformanceTabs";
@@ -15,31 +16,6 @@ import { SourceFilter } from "@/features/performance/components/SourceFilter";
 import { buildPath, parseSource } from "@/features/performance/utils/source";
 import { addMonths, monthLabel } from "@/features/performance/utils/monthly";
 import { AccuracyBySubject } from "@/features/questions/components/AccuracyBySubject";
-
-function Delta({ current, previous, unit }: { current: number; previous: number; unit: "percent" | "points" }) {
-  if (previous === 0 && current === 0) return null;
-
-  if (unit === "percent") {
-    if (previous === 0) return <span className="delta up">novo neste mês</span>;
-    const change = Math.round(((current - previous) / previous) * 100);
-    if (change === 0) return <span className="delta flat">igual ao mês anterior</span>;
-    return (
-      <span className={`delta ${change > 0 ? "up" : "down"}`}>
-        {change > 0 ? "+" : ""}
-        {change}% vs. mês anterior
-      </span>
-    );
-  }
-
-  const diff = Math.round((current - previous) * 10) / 10;
-  if (diff === 0) return <span className="delta flat">igual ao mês anterior</span>;
-  return (
-    <span className={`delta ${diff > 0 ? "up" : "down"}`}>
-      {diff > 0 ? "+" : ""}
-      {diff} p.p. vs. mês anterior
-    </span>
-  );
-}
 
 export function MonthlyPerformanceScreen({ mes, origem }: { mes?: string; origem?: string }) {
   const source = parseSource(origem);
