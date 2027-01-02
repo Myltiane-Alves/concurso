@@ -1,5 +1,6 @@
 "use client";
 
+import { topicOptionLabel } from "@/features/topics/utils/order";
 import { useState } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { startSessionAction } from "../actions";
@@ -43,8 +44,7 @@ export function StartSessionForm({ subjects }: { subjects: SubjectOption[] }) {
             <option value="">— Estudo geral da disciplina —</option>
             {topics.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.code ? `${t.code} ` : ""}
-                {t.title}
+                {topicOptionLabel(t)}
               </option>
             ))}
           </select>

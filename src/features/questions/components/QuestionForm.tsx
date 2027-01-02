@@ -1,5 +1,6 @@
 "use client";
 
+import { topicOptionLabel } from "@/features/topics/utils/order";
 import { useState } from "react";
 import { ActionForm } from "@/components/ActionForm";
 import { createQuestionRecordAction } from "../actions";
@@ -43,8 +44,7 @@ export function QuestionForm({ subjects, today }: { subjects: SubjectOption[]; t
             <option value="">— Disciplina inteira —</option>
             {topics.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.code ? `${t.code} ` : ""}
-                {t.title}
+                {topicOptionLabel(t)}
               </option>
             ))}
           </select>

@@ -1,3 +1,4 @@
+import { topicOptionLabel } from "@/features/topics/utils/order";
 import type { Topic } from "@prisma/client";
 import { ActionForm } from "@/components/ActionForm";
 import { createTopicAction } from "../actions";
@@ -21,8 +22,7 @@ export function TopicForm({ subjectId, topics }: { subjectId: string; topics: To
             <option value="">— Nível principal —</option>
             {topics.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.code ? `${t.code} ` : ""}
-                {t.title}
+                {topicOptionLabel(t)}
               </option>
             ))}
           </select>
